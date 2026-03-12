@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="description" content="DJ.DOG - Fair Launch AI Trading Terminal. $DJG Token Presale on BNB Chain." />
+  <title>DJ.DOG | $DJG Token Presale</title>
+  <link rel="icon" href="https://picui.ogmua.cn/s1/2026/03/10/69af608f3e976.webp" type="image/webp" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <a href="#" class="logo">
+        <img src="https://picui.ogmua.cn/s1/2026/03/10/69af608f3e976.webp" alt="DJ.DOG" class="logo-img" />
+        <span class="logo-text">DJ.DOG</span>
+      </a>
+      <nav class="nav">
+        <a href="#presale" class="nav-link" data-i18n="nav.presale">Presale</a>
+        <a href="#tokenomics" class="nav-link" data-i18n="nav.tokenomics">Tokenomics</a>
+        <a href="#roadmap" class="nav-link" data-i18n="nav.roadmap">Roadmap</a>
+        <a href="#ecology" class="nav-link" data-i18n="nav.ecology">Token Utility</a>
+        <a href="#referral" class="nav-link" data-i18n="nav.referral">Referral</a>
+        <a href="#contact" class="nav-link" data-i18n="nav.contact">Contact</a>
+      </nav>
+      <div class="header-right">
+        <button type="button" class="lang-btn" id="langBtn" aria-label="Switch language">EN</button>
+        <div class="wallet-wrap">
+          <button type="button" class="btn btn-connect" id="connectBtn" data-i18n="btn.connect">Connect Wallet</button>
+          <div class="wallet-info hidden" id="walletInfo">
+            <span class="chain-badge" id="chainBadge">BSC</span>
+            <span class="balance" id="usdtBalance">0 USDT</span>
+            <span class="address" id="walletAddress">0x…</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section id="presale" class="section section-presale">
+      <div class="container">
+        <h1 class="section-title" data-i18n="presale.title">$DJG Token Presale</h1>
+        <p class="section-desc" data-i18n="presale.desc">Fair Launch AI Trading Terminal. No VC Dump. Retail First.</p>
+        <div class="presale-card">
+          <div class="presale-meta">
+            <span data-i18n="presale.end">Presale ends</span>: <strong id="presaleEndDate">2026/03/20</strong>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-label">
+              <span data-i18n="presale.progress">Progress</span>
+              <span id="progressPercent">83.16%</span>
+            </div>
+            <div class="progress-bar">
+              <div class="progress-fill" id="progressFill" style="width: 83.16%"></div>
+            </div>
+          </div>
+          <div class="presale-form">
+            <label class="input-label" data-i18n="presale.amount">Amount (USDT)</label>
+            <div class="input-group">
+              <input type="text" id="amountInput" class="input-amount" placeholder="0" inputmode="decimal" autocomplete="off" />
+              <span class="input-suffix">USDT</span>
+            </div>
+            <p class="presale-receive" id="presaleReceiveWrap"><span data-i18n="presale.receive">You will receive</span>: <strong id="presaleReceiveAmount">0</strong> $DJG</p>
+            <button type="button" class="btn btn-primary btn-block" id="contributeBtn" disabled data-i18n="presale.contribute">Participate with USDT</button>
+            <p class="form-note" data-i18n="presale.note">Payment on BNB Chain (BSC) in USDT. Connect wallet to continue.</p>
+            <p class="presale-claim-note" data-i18n="presale.claimOpen">Token claim will open on 2026/03/20 00:00 (UTC+8).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="referral" class="section section-referral">
+      <div class="container">
+        <h2 class="section-title" data-i18n="referral.title">三级代理裂变机制</h2>
+        <p class="section-desc" data-i18n="referral.desc">DJDOG 采用三级推荐奖励机制。通过邀请链接参与平台币购买时，上级推荐人可获得返佣奖励。</p>
+        <div class="card referral-card">
+          <h3 class="referral-subtitle" data-i18n="referral.rules">奖励规则</h3>
+          <ul class="referral-rules">
+            <li data-i18n="referral.l1">一级代理：50%</li>
+            <li data-i18n="referral.l2">二级代理：30%</li>
+            <li data-i18n="referral.l3">三级代理：10%</li>
+          </ul>
+          <p class="referral-note" data-i18n="referral.pool">奖励来自用户购买金额的返佣池。剩余部分进入项目流动性池与生态发展基金。</p>
+          <h3 class="referral-subtitle" data-i18n="referral.example">举例说明</h3>
+          <p class="referral-example" data-i18n="referral.exampleDesc">用户 D 通过邀请关系 A→B→C→D 购买 100 USDT：C（一级）得 50 USDT，B（二级）得 30 USDT，A（三级）得 10 USDT，总返佣 90 USDT。</p>
+          <div class="referral-link-wrap">
+            <label class="referral-link-label" data-i18n="referral.yourLink">专属邀请链接</label>
+            <div class="referral-link-row">
+              <input type="text" id="referralLinkInput" class="referral-link-input" readonly value="" />
+              <button type="button" class="btn btn-invite" id="copyInviteBtn" data-i18n="referral.copyBtn">立即邀请</button>
+            </div>
+            <p class="referral-link-hint" id="referralLinkHint" data-i18n="referral.connectHint">连接钱包后生成专属链接</p>
+          </div>
+          <div class="referral-stats-wrap">
+            <span class="referral-stats-label" data-i18n="referral.stats">邀请统计</span>
+            <span class="referral-stats-value" id="referralStatsValue">0</span>
+            <button type="button" class="btn btn-claim" id="claimRewardBtn" data-i18n="referral.claim">领取</button>
+          </div>
+          <p class="referral-stats-note" data-i18n="referral.statsNote">邀请统计每24小时进行一次更新和领取。</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="tokenomics" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="tokenomics.title">Tokenomics</h2>
+        <p class="section-desc" data-i18n="tokenomics.sub">$DJG allocation and lock schedule.</p>
+        <div class="card card-table">
+          <table class="table">
+            <thead>
+              <tr>
+                <th data-i18n="tokenomics.category">Category</th>
+                <th data-i18n="tokenomics.ratio">Ratio</th>
+                <th data-i18n="tokenomics.lock">Lock</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td data-i18n="tokenomics.public">Public / Retail</td><td>25%</td><td data-i18n="tokenomics.noLock">No lock</td></tr>
+              <tr><td data-i18n="tokenomics.community">Community Incentives</td><td>30%</td><td>4 years</td></tr>
+              <tr><td data-i18n="tokenomics.ecosystem">Ecosystem Fund</td><td>20%</td><td>4 years</td></tr>
+              <tr><td data-i18n="tokenomics.team">Team</td><td>10%</td><td>2 years cliff</td></tr>
+              <tr><td data-i18n="tokenomics.private">Private</td><td>10%</td><td>2 years</td></tr>
+              <tr><td data-i18n="tokenomics.advisor">Advisor</td><td>3%</td><td>2 years</td></tr>
+              <tr><td data-i18n="tokenomics.marketing">Marketing</td><td>2%</td><td>2 years</td></tr>
+            </tbody>
+          </table>
+          <ul class="tokenomics-list">
+            <li>Total Supply: <strong>1,000,000,000</strong> $DJG</li>
+            <li>TGE Circulation: <strong>25%</strong></li>
+            <li>Launch FDV: <strong>12M</strong> · Launch MC: <strong>3M</strong></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="roadmap" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="roadmap.title">Roadmap</h2>
+        <p class="section-desc" data-i18n="roadmap.sub">Milestones and growth stages.</p>
+        <div class="roadmap-list">
+          <div class="roadmap-item">
+            <span class="roadmap-phase" data-i18n="roadmap.launch">Launch</span>
+            <span class="roadmap-mc">3M MC</span>
+          </div>
+          <div class="roadmap-item">
+            <span class="roadmap-phase" data-i18n="roadmap.phase1">Phase 1</span>
+            <span class="roadmap-mc">100M</span>
+          </div>
+          <div class="roadmap-item">
+            <span class="roadmap-phase" data-i18n="roadmap.phase2">Phase 2</span>
+            <span class="roadmap-mc">500M</span>
+          </div>
+          <div class="roadmap-item">
+            <span class="roadmap-phase" data-i18n="roadmap.phase3">Phase 3</span>
+            <span class="roadmap-mc">1B</span>
+          </div>
+        </div>
+        <p class="roadmap-narrative" data-i18n="roadmap.narrative">AI + Trading + Tokenized Assets</p>
+      </div>
+    </section>
+
+    <section id="ecology" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="ecology.title">Token Utility</h2>
+        <p class="section-desc" data-i18n="ecology.sub">Use cases for $DJG.</p>
+        <div class="ecology-grid">
+          <div class="ecology-card">
+            <h3 data-i18n="ecology.fee">Trading Fee Discount</h3>
+            <p data-i18n="ecology.feeDesc">Hold $DJG: fee 0.2% → 0.02%</p>
+          </div>
+          <div class="ecology-card">
+            <h3 data-i18n="ecology.ai">AI Signals</h3>
+            <p data-i18n="ecology.aiDesc">Pro: 100 $DJG / month</p>
+          </div>
+          <div class="ecology-card">
+            <h3 data-i18n="ecology.launchpad">Launchpad</h3>
+            <p data-i18n="ecology.launchpadDesc">Stake $DJG to join new projects</p>
+          </div>
+          <div class="ecology-card">
+            <h3 data-i18n="ecology.revenue">Revenue Share</h3>
+            <p data-i18n="ecology.revenueDesc">30% of platform fees for buyback</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="section">
+      <div class="container">
+        <h2 class="section-title" data-i18n="contact.title">Contact</h2>
+        <div class="contact-links">
+          <a href="https://x.com/DJDOGapp?s=20" target="_blank" rel="noopener noreferrer" class="contact-link">Twitter / X</a>
+          <a href="https://t.me/djdogai" target="_blank" rel="noopener noreferrer" class="contact-link">Telegram</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>© 2026 DJ.DOG. <span data-i18n="footer.rights">All rights reserved.</span></p>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
