@@ -12,14 +12,18 @@
     USDT_BSC: '0x55d398326f99059fF775485246999027B3197955',
     TREASURY: '0x3CbCC10e4FaAe80c015b3EfcDf1f4A3DF56b7490',
     USDT_DECIMALS: 18,
-    PRESALE_END: '2026/03/20',
-    PROGRESS_START_UTC: '2026-03-12T08:00:00.000Z',
-    PROGRESS_BASE: 83.79,
+    PRESALE_END_ANCHOR_YMD: '2026-03-31',
+    PRESALE_EXTEND_DAYS: 15,
+    PROGRESS_START_UTC: '2026-03-31T07:30:00.000Z',
+    PROGRESS_BASE: 91.28,
+    PROGRESS_RESET_TO: 90.11,
+    PROGRESS_CAP_BEFORE_RESET: 99.99,
+    PROGRESS_FIRST_PHASE_MAX_STEP: 871,
+    PROGRESS_CYCLE_STEPS: 989,
     REF_BASE_URL: 'https://www.djdog.fun',
     PROGRESS_INCREMENT: 0.01,
-    PROGRESS_INTERVAL_MIN: 5,
-    PROGRESS_CAP_PERCENT: 99,
-    PROGRESS_DAILY_AFTER_CAP: true,
+    PROGRESS_INTERVAL_MIN: 10,
+    MIN_PRESALE_USDT: 500,
     PRESALE_TOKEN_PER_USDT: 100,
     GAS_LIMIT_TRANSFER: 100000
   };
@@ -28,7 +32,6 @@
   var BSC_RPC = CONFIG.BSC_RPC;
   var USDT_BSC = CONFIG.USDT_BSC;
   var TREASURY = CONFIG.TREASURY;
-  var PRESALE_END = CONFIG.PRESALE_END;
   var PROGRESS_START_UTC = CONFIG.PROGRESS_START_UTC;
   var PROGRESS_BASE = CONFIG.PROGRESS_BASE;
   var PROGRESS_INCREMENT = CONFIG.PROGRESS_INCREMENT;
@@ -148,8 +151,9 @@
       'presale.progress': 'Progress',
       'presale.amount': 'Amount (USDT)',
       'presale.contribute': 'Participate with USDT',
-      'presale.note': 'Payment on BNB Chain (BSC) in USDT. Connect wallet to continue.',
-      'presale.claimOpen': 'Token claim will open on 2026/03/20 00:00 (UTC+8).',
+      'presale.note': 'Payment on BNB Chain (BSC) in USDT. Minimum 500 USDT. Connect wallet to continue.',
+      'presale.claimOpen': 'Token claim will open on {date} 00:00 (UTC+8).',
+      'msg.minAmount': 'Minimum contribution is 500 USDT.',
       'presale.receive': 'You will receive',
       'tokenomics.title': 'Tokenomics',
       'tokenomics.sub': '$DJG allocation and lock schedule.',
@@ -222,8 +226,9 @@
       'presale.progress': '进度',
       'presale.amount': '金额 (USDT)',
       'presale.contribute': '使用 USDT 参与',
-      'presale.note': '在 BNB Chain (BSC) 使用 USDT 支付。请先连接钱包。',
-      'presale.claimOpen': '将在 2026/03/20 00:00 (UTC+8) 开放代币领取。',
+      'presale.note': '在 BNB Chain (BSC) 使用 USDT 支付。最低 500 USDT。请先连接钱包。',
+      'presale.claimOpen': '将在 {date} 00:00 (UTC+8) 开放代币领取。',
+      'msg.minAmount': '最低参与额度为 500 USDT。',
       'presale.receive': '你将获得',
       'tokenomics.title': '代币经济学',
       'tokenomics.sub': '$DJG 分配与锁仓安排。',
@@ -361,7 +366,7 @@
           updateWalletUI();
           var cb = safeEl('contributeBtn');
           var inp = safeEl('amountInput');
-          if (cb && inp) cb.disabled = !userAddress || !String(inp.value || '').trim();
+          if (cb && inp) cb.disabled = !userAddress || !contributeAmountMeetsMin(String(inp.value || ''));
         }, 250);
       })
       .catch(function (err) {
@@ -456,6 +461,66 @@
     }
   }
 
+  function pad2(n) {
+    return n < 10 ? '0' + n : String(n);
+  }
+
+  function parseAnchorYmd(s) {
+    var parts = String(s).split('-');
+    return { y: +parts[0], m: +parts[1], d: +parts[2] };
+  }
+
+  function ymdRank(p) {
+    return p.y * 10000 + p.m * 100 + p.d;
+  }
+
+  function addCalendarDaysYmd(y, m, d, days) {
+    var t = new Date(Date.UTC(y, m - 1, d + days));
+    return { y: t.getUTCFullYear(), m: t.getUTCMonth() + 1, d: t.getUTCDate() };
+  }
+
+  function getBeijingYmdParts(ms) {
+    try {
+      var fmt = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' });
+      return parseAnchorYmd(fmt.format(new Date(ms)));
+    } catch (e) {
+      var d = new Date(ms);
+      return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+    }
+  }
+
+  function computeEffectivePresaleEndYmd(nowMs) {
+    var today = getBeijingYmdParts(nowMs);
+    var dead = parseAnchorYmd(CONFIG.PRESALE_END_ANCHOR_YMD);
+    while (ymdRank(today) > ymdRank(dead)) {
+      dead = addCalendarDaysYmd(dead.y, dead.m, dead.d, CONFIG.PRESALE_EXTEND_DAYS);
+    }
+    return dead;
+  }
+
+  function formatPresaleEndSlash(ymd) {
+    return ymd.y + '/' + pad2(ymd.m) + '/' + pad2(ymd.d);
+  }
+
+  function updatePresaleEndUI() {
+    var ymd = computeEffectivePresaleEndYmd(Date.now());
+    var disp = formatPresaleEndSlash(ymd);
+    var el = safeEl('presaleEndDate');
+    if (el) el.textContent = disp;
+    var claimEl = safeEl('presaleClaimNote');
+    if (claimEl) {
+      var tmpl = t('presale.claimOpen');
+      claimEl.textContent = tmpl.indexOf('{date}') !== -1 ? tmpl.replace('{date}', disp) : tmpl;
+    }
+  }
+
+  function contributeAmountMeetsMin(raw) {
+    var s = parseAmount(String(raw || ''));
+    if (s == null) return false;
+    var n = parseFloat(s, 10);
+    return Number.isFinite(n) && n >= CONFIG.MIN_PRESALE_USDT;
+  }
+
   function updateProgress() {
     var start = new Date(PROGRESS_START_UTC).getTime();
     var now = Date.now();
@@ -463,30 +528,27 @@
       setProgress(PROGRESS_BASE);
       return;
     }
-    var cap = CONFIG.PROGRESS_CAP_PERCENT != null ? CONFIG.PROGRESS_CAP_PERCENT : 99;
-    var useDailyAfterCap = CONFIG.PROGRESS_DAILY_AFTER_CAP;
-    var elapsedMin = (now - start) / 60000;
-    var steps5 = Math.floor(elapsedMin / PROGRESS_INTERVAL_MIN);
-    var pFrom5 = PROGRESS_BASE + steps5 * PROGRESS_INCREMENT;
+    var ivMs = PROGRESS_INTERVAL_MIN * 60 * 1000;
+    var steps = Math.floor((now - start) / ivMs);
+    var base = CONFIG.PROGRESS_BASE;
+    var inc = CONFIG.PROGRESS_INCREMENT;
+    var resetTo = CONFIG.PROGRESS_RESET_TO;
+    var firstMax = CONFIG.PROGRESS_FIRST_PHASE_MAX_STEP;
+    var cycleLen = CONFIG.PROGRESS_CYCLE_STEPS;
     var p;
-    if (!useDailyAfterCap || pFrom5 < cap) {
-      p = Math.min(cap, pFrom5);
+    if (steps <= firstMax) {
+      p = base + steps * inc;
     } else {
-      var stepsToCap = Math.ceil((cap - PROGRESS_BASE) / PROGRESS_INCREMENT);
-      var msToCap = stepsToCap * PROGRESS_INTERVAL_MIN * 60 * 1000;
-      var startCap = start + msToCap;
-      if (now < startCap) {
-        p = cap;
-      } else {
-        var elapsedDays = (now - startCap) / (24 * 60 * 60 * 1000);
-        p = cap + Math.floor(elapsedDays) * PROGRESS_INCREMENT;
-      }
+      var r = steps - firstMax - 1;
+      p = resetTo + (r % cycleLen) * inc;
     }
-    setProgress(Math.min(100, p));
+    p = Math.min(CONFIG.PROGRESS_CAP_BEFORE_RESET, Math.round(p * 100) / 100);
+    setProgress(p);
   }
 
   function setProgress(p) {
-    var percent = Math.min(100, Math.max(0, p));
+    var cap = CONFIG.PROGRESS_CAP_BEFORE_RESET != null ? CONFIG.PROGRESS_CAP_BEFORE_RESET : 100;
+    var percent = Math.min(cap, Math.max(0, p));
     var percentStr = percent.toFixed(2) + '%';
     var percentEl = safeEl('progressPercent');
     var fillEl = safeEl('progressFill');
@@ -496,7 +558,11 @@
 
   function initProgress() {
     updateProgress();
-    setInterval(updateProgress, 30000);
+    updatePresaleEndUI();
+    setInterval(function () {
+      updateProgress();
+      updatePresaleEndUI();
+    }, 30000);
   }
 
   function contribute() {
@@ -509,6 +575,11 @@
     var amount = parseAmount(raw);
     if (amount == null) {
       alert(t('msg.invalidAmount'));
+      return;
+    }
+    var numAmt = parseFloat(amount, 10);
+    if (!Number.isFinite(numAmt) || numAmt < CONFIG.MIN_PRESALE_USDT) {
+      alert(t('msg.minAmount'));
       return;
     }
 
@@ -586,19 +657,17 @@
     var contributeBtn = safeEl('contributeBtn');
     var amountInput = safeEl('amountInput');
     if (contributeBtn && amountInput) {
-      contributeBtn.disabled = !userAddress || !String(amountInput.value || '').trim();
+      contributeBtn.disabled = !userAddress || !contributeAmountMeetsMin(String(amountInput.value || ''));
     }
   }
 
   function init() {
-    var presaleEndEl = safeEl('presaleEndDate');
-    if (presaleEndEl) presaleEndEl.textContent = PRESALE_END;
-
     var langBtn = safeEl('langBtn');
     if (langBtn) {
       langBtn.addEventListener('click', function () {
         lang = lang === 'en' ? 'zh' : 'en';
         applyLanguage();
+        updatePresaleEndUI();
       });
     }
 
